@@ -10,3 +10,11 @@
 # Cargo build output
 /rust/target/
 # APK output lives in rust/app/ as a tracked artifact (not ignored)
+# ImGui vendored sources: core + backends are tracked; upstream's own
+# docs/examples/misc/.github are not
+/cpp/third_party/imgui/docs/
+/cpp/third_party/imgui/examples/
+/cpp/third_party/imgui/misc/
+/cpp/third_party/imgui/.github/
+# C++ build output
+/cpp/build/
