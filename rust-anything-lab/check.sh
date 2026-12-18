@@ -1,31 +1,28 @@
 #!/usr/bin/env bash
-# rust-anything-lab — the whole loop in one command (mini `rust-anything gate`).
+# rust-anything-lab — the whole loop in one command (mini `rust-anything gate`),
+# C++ edition.
 #
-#   record -> fmt -> clippy -> test -> diff
+#   record -> build -> test -> diff
 #
 # Everything is self-contained in this folder; GullyScoreRN is only ever READ.
 set -euo pipefail
 cd "$(dirname "$0")"
-. ./env.sh
 
 echo "== record: run the original TS engines on curated + fuzz cases =="
 bun record/record.mjs
 
 echo
-echo "== fmt: cargo fmt --check =="
-cargo fmt --manifest-path rust/Cargo.toml --all -- --check
+echo "== build: C++ engine + tests + checker =="
+bash cpp/build_host.sh
 
 echo
-echo "== clippy: cargo clippy --all-targets -- -D warnings =="
-cargo clippy --manifest-path rust/Cargo.toml --all-targets -- -D warnings
+echo "== test: engine unit tests + app state tests =="
+./cpp/build/gs_tests
+./cpp/build/state_tests
 
 echo
-echo "== test: cargo test (engine + app) =="
-cargo test --manifest-path rust/Cargo.toml --quiet
+echo "== diff: replay every recorded case against the C++ port =="
+./cpp/build/gs_check cases.jsonl
 
 echo
-echo "== diff: replay every recorded case against the Rust port =="
-(cd rust && cargo run --quiet -p gullyscore_engine -- ../cases.jsonl)
-
-echo
-echo "GATE PASS — recorded behavior proven identical, port clean"
+echo "GATE PASS — recorded behavior proven identical, C++ port clean"

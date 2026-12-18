@@ -16,7 +16,7 @@ SDK="$PWD/android-sdk"
 BT="$SDK/build-tools/34.0.0"
 PLATFORM="$SDK/platforms/android-34/android.jar"
 NDK_TARGET="aarch64-linux-android"
-OUT="GullyScore-rust-0.2.0.apk"
+OUT="GullyScore-rust-0.3.0.apk"
 
 export ANDROID_HOME="$SDK"
 # cargo discovers .cargo/config.toml from the CWD, not the manifest dir —
@@ -43,7 +43,7 @@ done
   -o "$STAGE/base.apk" \
   -I "$PLATFORM" \
   --manifest android/AndroidManifest.xml \
-  --version-code 1 --version-name 0.2.0 \
+  --version-code 2 --version-name 0.3.0 \
   "$STAGE/res.zip"
 
 echo "== 3/5 add the native library =="

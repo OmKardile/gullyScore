@@ -171,3 +171,38 @@ Plus two structural learnings:
    (`calculate_player_detailed_stats` is proved), tournament screens
    (`calculate_tournament_points_table` + `simulate_tournament_outcomes`),
    pre-match predictions (`calculate_pre_match_prediction`).
+
+---
+
+## C++ rewrite round (2026-12-18)
+
+The app was rebuilt in C++ (Rust tree dumped; same recorded case corpus
+re-proves the port — 1124/1124). Notes worth keeping from this round:
+
+- **stb_truetype cannot read CFF/OTF outlines.** The Night Stadium display
+  face (Nimbus Sans Narrow Bold) only exists as .otf here; converted it to
+  a glyf-based .ttf with fontTools (Cu2QuPen, 855/855 glyphs).
+- **`AddFontFromMemoryTTF` REUSES the caller's buffer when
+  `FontDataOwnedByAtlas` is true (the default) — it does not copy.** Passing
+  a temporary `std::vector<char>` left a dangling `FontData`; the atlas
+  built from freed heap bytes and asserted deep inside stb. The dump showed
+  correct TTF bytes in the binary but garbage at the FontData pointer.
+  Fix: keep the buffers in a program-lifetime store + set
+  `FontDataOwnedByAtlas = false`.
+- **nlohmann::json objects are `std::map` (sorted keys).** JS object
+  insertion order matters for `Object.values(teamsMap)`-built arrays — the
+  checker flagged teams in the wrong order. Switched the whole engine to
+  `nlohmann::ordered_json`.
+- **`BatterMilestoneProjection`'s optional fields serialize as JSON `null`**
+  (serde semantics), not as omitted keys — the checker caught the missing
+  `estimatedBallsToMilestone` keys.
+- **ImGui drawing without a window is invisible.** All the
+  `GetCursorScreenPos`-based custom drawing (theme.cpp/ui.cpp) needed a
+  single full-viewport host window; before that, content silently collapsed.
+- **A `BeginPopupModal` left open from an earlier screenshot step dimmed
+  the next capture** (`ModalWindowDimBg` over everything) — the harness now
+  closes overlays when switching tabs.
+- Desktop GL/GLFW dev libs can be pulled from Debian .debs into /tmp and
+  linked with `-l:libglfw.so.3 -Wl,-rpath,...` without root.
+- The Android glue (`android_native_app_glue.c`) must be compiled as C,
+  not C++ (calloc void* init).
