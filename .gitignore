@@ -1,25 +1,36 @@
-# OSX
-#
-.DS_Store
+skills/
+node_modules/
+tool-results/
+.toolchain/
+.toolchain*
+.env
+secrets/
+download/
+upload/
+reference/
+GullyScore/.gradle/
+GullyScore/build/
+GullyScore/app/build/
+GullyScore/engine/build/
+GullyScore/local.properties
+GullyScore/app/build/
+*.apk
+*.zip
 
-# Android/IntelliJ
-#
-build/
-.idea
-.gradle
-local.properties
-*.iml
-*.hprof
-.cxx/
-gradle/gradle-daemon-jvm.properties
+# GullyScoreRN
+GullyScoreRN/android/app/build/
+GullyScoreRN/android/.gradle/
+GullyScoreRN/android/build/
+GullyScoreRN/android/local.properties
+GullyScoreRN/android/app/debug/
+GullyScoreRN/.expo/
+GullyScoreRN/android/app/.cxx/
 
-# generated inline modules
-app/src/main/java/inline/
-
-# Bundle artifacts
-*.jsbundle
-
-# Release signing — never commit real keystores or credentials
-# (debug.keystore is the standard RN template key and stays tracked)
-android/app/keystore.properties
-android/app/gullyscore-release.keystore
+# local build/server operational state (never push)
+scripts/*.log
+scripts/*.pid
+scripts/*.log.old*
+# APK build intermediate (compiled in lab root by build-apk.sh)
+/rust-anything-lab/cpp_build_glue.o
+# desktop run artifact (ImGui window position cache)
+/rust-anything-lab/imgui.ini

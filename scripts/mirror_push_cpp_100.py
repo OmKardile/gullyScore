@@ -22,7 +22,7 @@ REPO = "/home/z/my-project"
 WT = "/home/z/gsm2"
 PREFIX = "rust-anything-lab/"
 BASE_REF = "gs-main"           # == remote main 7add8cf (verified via ls-remote)
-HOPS = ["aef188a", "bfac86d", "3c5b018", "32cfeff", "7f10961"]
+HOPS = ["aef188a", "bfac86d", "3c5b018", "32cfeff", "7f10961", "5eb1724", "bbeb309"]
 PREV_LOCAL = "2de6609"         # last local commit whose rust-anything-lab tree
                                # equals the mirror tip's (Rust 0.3.0 round,
                                # mirrored as 7add8cf's rust-anything-lab)
@@ -93,6 +93,21 @@ def main():
         print(f"hop {sha} -> mirror commit "
               f"{sh(['git','rev-parse','HEAD'], cwd=WT).strip()}")
         prev_local = sha
+
+    # Sync the root scripts/ directory (push tooling lives there; the
+    # remote tip's scripts/ predates this round)
+    tar = subprocess.Popen(["git", "archive", "HEAD", "scripts"],
+                           cwd=REPO, stdout=subprocess.PIPE)
+    subprocess.run(["tar", "-x", "-C", WT], stdin=tar.stdout, check=True)
+    tar.stdout.close()
+    if tar.wait() != 0:
+        sys.exit("git archive failed for scripts/")
+    sh(["git", "add", "-A"], cwd=WT)
+    if sh(["git", "status", "--porcelain"], cwd=WT).strip():
+        sh(["git", "commit", "-m",
+            "Push tooling: sync root scripts/ (mirror_push_cpp_100 + "
+            "make_release_cpp_100 + push_gsm)"], cwd=WT)
+        print("scripts sync commit", sh(["git", "rev-parse", "HEAD"], cwd=WT).strip())
 
     # Ship commit with the C++ APK
     if os.path.isfile(APK_SRC):
